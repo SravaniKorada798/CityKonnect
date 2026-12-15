@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="INSERT_OR_UPDATE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 16:01:05</sys_created_on>
+        <sys_id>c0c379ce700d13107f44ca19f3805db4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>.x_snc_citykonnect.ck_officer</sys_name>
+        <sys_package display_value="CityKonnect" source="x_snc_citykonnect">2d1df3687d4d13107f442766034157af</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CityKonnect">2d1df3687d4d13107f442766034157af</sys_scope>
+        <sys_security_acl display_value="">87b37502704d13107f44ca19f3805dbb</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_c0c379ce700d13107f44ca19f3805db4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 16:01:05</sys_updated_on>
+        <sys_user_role display_value="x_snc_citykonnect.ck_officer" name="x_snc_citykonnect.ck_officer">532604f07d4153107f44276603415764</sys_user_role>
+    </sys_security_acl_role>
+</record_update>

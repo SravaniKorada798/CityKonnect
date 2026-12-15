@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_snc_citykonnect_civic_issue</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>CK Due Date Active Resolution</name>
+        <order>200</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+var st = parseInt(current.getValue('state'), 10);
+// 1. Active flag: only Closed (70) and Duplicate (80) are inactive
+current.setValue('active', !(st == 70 || st == 80));
+// 2. Due date from priority (days): P1=1, P2=3, P3=7, P4=14
+if (current.isNewRecord() || current.priority.changes()) {
+var days = { '1': 1, '2': 3, '3': 7, '4': 14 };
+var d = days[current.getValue('priority')] || 7;
+var created = current.getValue('sys_created_on');
+var base = created ? new GlideDateTime(created) : new GlideDateTime();
+base.addDaysUTC(d);
+current.setValue('due_date', base);
+}
+// 3. Resolution time (hours) when the issue becomes Resolved (60)
+if (st == 60 && !current.getValue('resolved_at')) {
+var now = new GlideDateTime();
+current.setValue('resolved_at', now);
+var c = current.getValue('sys_created_on');
+var start = c ? new GlideDateTime(c) : now;
+var ms = now.getNumericValue() - start.getNumericValue();
+current.setValue('resolution_hours', Math.round(ms / 36000) / 100);
+}
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-07 13:32:13</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>7aa4f1c141cd13107f44f8fa14324dcd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>CK Due Date Active Resolution</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="CityKonnect" source="x_snc_citykonnect">2d1df3687d4d13107f442766034157af</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CityKonnect">2d1df3687d4d13107f442766034157af</sys_scope>
+        <sys_update_name>sys_script_7aa4f1c141cd13107f44f8fa14324dcd</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-07 13:32:13</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=7aa4f1c141cd13107f44f8fa14324dcd"/>
+</record_update>

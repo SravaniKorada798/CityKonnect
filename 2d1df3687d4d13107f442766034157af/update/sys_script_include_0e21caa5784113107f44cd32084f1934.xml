@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_citykonnect.CKTriage</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>CKTriage</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var CKTriage = Class.create();
+CKTriage.prototype = {
+T_ISSUE: 'x_snc_citykonnect_civic_issue',
+T_WO: 'x_snc_citykonnect_civic_work_order',
+T_ROUTE: 'x_snc_citykonnect_category_routing',
+// ----------------------------------------------------------------------
+PROP_LLM: 'x_snc_citykonnect.use_llm', // system property that switches the LLM on
+REVIEW_GROUP: 'Triage Review Team',
+THRESHOLD: 70, // confidence below this -> human review
+URGENT: ['accident', 'injur', 'live wire', 'exposed wire', 'sinkhole', 'school',
+'hospital', 'collaps', 'fire', 'electrocut', 'child'],
+initialize: function() {},
+// ===== MAIN ENTRY: called by the flow's custom action =====
+process: function(issueId) {
+var issue = new GlideRecord(this.T_ISSUE);
+if (!issue.get(issueId)) return 'not_found';
+var res = this.classify(issue);
+var confident = res.confidence >= this.THRESHOLD;
+var cat = confident ? res.category : issue.getValue('category');
+var prio = res.priority;
+if (this._isUrgent(issue)) prio = 1; // safety words always win
+issue.setValue('ai_category', res.category);
+issue.setValue('ai_priority', res.priority);
+issue.setValue('ai_confidence', res.confidence);
+issue.setValue('ai_summary', res.summary);
+issue.setValue('ai_source', res.source);
+issue.setValue('priority', prio);
+// duplicate check (after classification, so we compare like with like)
+var dup = new CKDuplicateDetector().find(issue, cat);
+if (dup) {
+this._markDuplicate(issue, dup);
+return 'duplicate';
+}
+// low confidence -> human in the loop
+if (!confident) {
+issue.setValue('needs_review', true);
+issue.setValue('state', 30); // Pending Review
+issue.setValue('assignment_group', this._groupId(this.REVIEW_GROUP));
+issue.update();
+return 'review';
+}
+issue.setValue('category', res.category);
+issue.setValue('state', 20); // Triaged
+issue.update();
+return this.assign(issue.getUniqueValue()) ? 'assigned' : 'review';
+},
+// Officer pressed "Confirm Triage" (after correcting the category)
+confirmTriage: function(issueId) {
+return this.assign(issueId) ? 'assigned' : 'no_route';
+},
+// Look up the department, set Assigned (40), create the work order
+assign: function(issueId) {
+var issue = new GlideRecord(this.T_ISSUE);
+if (!issue.get(issueId)) return false;
+var route = new GlideRecord(this.T_ROUTE);
+route.addQuery('category', issue.getValue('category'));
+route.query();
+if (!route.next() || !route.getValue('department') ||
+issue.getValue('category') == 'other') return false;
+var now = new GlideDateTime();
+var created = new GlideDateTime(issue.getValue('sys_created_on'));
+issue.setValue('department', route.getValue('department'));
+issue.setValue('assignment_group', route.getValue('department'));
+issue.setValue('needs_review', false);
+issue.setValue('state', 40); // Assigned
+issue.setValue('routed_at', now);
+issue.setValue('routing_minutes',
+Math.round((now.getNumericValue() - created.getNumericValue()) / 600) / 100);
+issue.update();
+this._createWorkOrder(issue);
+return true;
+},
+// ===== classification: LLM first (if switched on), keyword fallback always =====
+classify: function(issue) {
+if (gs.getProperty(this.PROP_LLM, 'false') == 'true') {
+try {
+var r = this._classifyLLM(issue);
+if (r) return r;
+} catch (e) {
+gs.error('CKTriage LLM failed, using keyword fallback: ' + e);
+}
+}
+return this._classifyKeyword(issue);
+},
+_classifyKeyword: function(issue) {
+var text = this._text(issue);
+var best = { category: 'other', hits: 0, prio: 3 };
+var r = new GlideRecord(this.T_ROUTE);
+r.query();
+while (r.next()) {
+var kws = (r.getValue('keywords') || '').toLowerCase().split(',');
+var hits = 0;
+for (var i = 0; i < kws.length; i++) {
+var k = kws[i].trim();
+if (k && text.indexOf(k) > -1) hits++;
+}
+if (hits > best.hits) {
+best = { category: r.getValue('category'), hits: hits,
+prio: parseInt(r.getValue('default_priority'), 10) || 3 };
+}
+}
+var conf = best.hits === 0 ? 20 : Math.min(95, 55 + best.hits * 20);
+if (best.hits > 0 && best.category == issue.getValue('category')) {
+conf = Math.min(98, conf + 15); // citizen agrees with the keywords
+}
+return {
+category: best.category, priority: best.prio, confidence: conf, source: 'keyword',
+summary: 'Keyword match (' + best.hits + ' hits): ' +
+(issue.getValue('short_description') || '').substring(0, 120)
+};
+},
+_classifyLLM: function(issue) {
+var prompt = 'You triage civic complaints for an Indian city. Reply with ONLY JSON: ' +
+'{"category":"roads|streetlight|sanitation|water|drainage|other","priority":1,' +
+'"confidence":0,"summary":"max 20 words"} where priority is 1 (danger to life) to 4 (minor) ' +
+'and confidence is 0-100. Complaint: ' + this._text(issue);
+var rm = new sn_ws.RESTMessageV2('CK_LLM', 'generate'); // see Step 4.5
+rm.setHttpTimeout(8000);
+rm.setRequestBody(JSON.stringify({
+contents: [{ parts: [{ text: prompt }] }],
+generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+}));
+var resp = rm.execute();
+if (resp.getStatusCode() != 200) return null;
+var body = JSON.parse(resp.getBody());
+var txt = body.candidates[0].content.parts[0].text.replace(/```json|```/g, '');
+var j = JSON.parse(txt);
+var ok = ['roads', 'streetlight', 'sanitation', 'water', 'drainage', 'other'];
+if (ok.indexOf(j.category) < 0) return null;
+return {
+category: j.category,
+priority: Math.min(4, Math.max(1, parseInt(j.priority, 10) || 3)),
+confidence: Math.min(100, Math.max(0, parseInt(j.confidence, 10) || 0)),
+summary: String(j.summary || '').substring(0, 250), source: 'llm'
+};
+},
+// ===== helpers =====
+_text: function(issue) {
+return ((issue.getValue('short_description') || '') + ' ' +
+(issue.getValue('description') || '')).toLowerCase();
+},
+_isUrgent: function(issue) {
+var t = this._text(issue);
+for (var i = 0; i < this.URGENT.length; i++) {
+if (t.indexOf(this.URGENT[i]) > -1) return true;
+}
+return false;
+},
+_groupId: function(name) {
+var g = new GlideRecord('sys_user_group');
+g.addQuery('name', name);
+g.query();
+return g.next() ? g.getUniqueValue() : '';
+},
+_markDuplicate: function(issue, originalId) {
+issue.setValue('duplicate_of', originalId);
+issue.setValue('state', 80); // Duplicate
+issue.setValue('needs_review', false);
+issue.update();
+var orig = new GlideRecord(this.T_ISSUE);
+if (orig.get(originalId)) {
+var n = (parseInt(orig.getValue('duplicate_count'), 10) || 0) + 1;
+orig.setValue('duplicate_count', n);
+// many people reporting the same spot => raise urgency
+if (n >= 3 && parseInt(orig.getValue('priority'), 10) > 2) orig.setValue('priority', 2);
+orig.update();
+}
+},
+_createWorkOrder: function(issue) {
+var ex = new GlideRecord(this.T_WO);
+ex.addQuery('issue', issue.getUniqueValue());
+ex.addActiveQuery();
+ex.query();
+if (ex.hasNext()) return; // never create two
+var wo = new GlideRecord(this.T_WO);
+wo.initialize();
+wo.setValue('issue', issue.getUniqueValue());
+wo.setValue('short_description', 'Fix: ' + issue.getValue('short_description'));
+wo.setValue('description', issue.getValue('description'));
+wo.setValue('assignment_group', issue.getValue('department'));
+wo.setValue('priority', issue.getValue('priority'));
+wo.setValue('due_date', issue.getValue('due_date'));
+wo.insert();
+},
+type: 'CKTriage'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 03:53:46</sys_created_on>
+        <sys_id>0e21caa5784113107f44cd32084f1934</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>CKTriage</sys_name>
+        <sys_package display_value="CityKonnect" source="x_snc_citykonnect">2d1df3687d4d13107f442766034157af</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="CityKonnect">2d1df3687d4d13107f442766034157af</sys_scope>
+        <sys_update_name>sys_script_include_0e21caa5784113107f44cd32084f1934</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 03:53:46</sys_updated_on>
+    </sys_script_include>
+</record_update>

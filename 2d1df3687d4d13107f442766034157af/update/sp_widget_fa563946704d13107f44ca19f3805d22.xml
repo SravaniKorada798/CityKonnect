@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+var c = this;
+c.rate = function(i) {
+c.server.get({
+action: 'rate',
+sys_id: i.sys_id,
+rating: i.new_rating,
+comment: i.new_comment
+}).then(function(r) {
+c.data.issues = r.data.issues;
+c.data.message = r.data.message;
+});
+};
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>ck_my_issues_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>CK My Issues</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+var T = 'x_snc_citykonnect_civic_issue'; // <-- your real issue table name
+// 1. Save feedback if the citizen pressed Submit
+if (input && input.action == 'rate') {
+var r = new GlideRecord(T);
+if (r.get(input.sys_id) &&
+r.getValue('reporter') == gs.getUserID() && // only my own issue
+r.getValue('state') == '60') { // only when Resolved
+r.setValue('feedback_rating', parseInt(input.rating, 10));
+r.setValue('feedback_comment', input.comment || '');
+r.update();
+data.message = 'Thank you for your feedback!';
+}
+}
+// 2. List my issues, newest first
+data.issues = [];
+var gr = new GlideRecord(T);
+gr.addQuery('reporter', gs.getUserID());
+gr.orderByDesc('sys_created_on');
+gr.setLimit(50);
+gr.query();
+while (gr.next()) {
+data.issues.push({
+sys_id: gr.getUniqueValue(),
+number: gr.getValue('number'),
+short_description: gr.getValue('short_description'),
+state: gr.state.getDisplayValue(),
+category: gr.category.getDisplayValue(),
+priority: gr.priority.getDisplayValue(),
+department: gr.department.getDisplayValue(),
+created: gr.sys_created_on.getDisplayValue(),
+due: gr.due_date.getDisplayValue(),
+resolution_notes: gr.getValue('resolution_notes'),
+can_rate: gr.getValue('state') == '60' && !gr.getValue('feedback_rating'),
+rating: gr.getValue('feedback_rating')
+});
+}
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-10 16:11:54</sys_created_on>
+        <sys_id>fa563946704d13107f44ca19f3805d22</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>CK My Issues</sys_name>
+        <sys_package display_value="CityKonnect" source="x_snc_citykonnect">2d1df3687d4d13107f442766034157af</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CityKonnect">2d1df3687d4d13107f442766034157af</sys_scope>
+        <sys_update_name>sp_widget_fa563946704d13107f44ca19f3805d22</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-10 16:15:03</sys_updated_on>
+        <template><![CDATA[<div class="container-fluid">
+<h3>My Reported Issues</h3>
+<div class="alert alert-success" ng-if="c.data.message">{{c.data.message}}</div>
+<p ng-if="!c.data.issues.length">You have not reported any issues yet.</p>
+<div class="panel panel-default" ng-repeat="i in c.data.issues">
+<div class="panel-heading">
+<strong>{{i.number}}</strong> &ndash; {{i.short_description}}
+<span class="label label-info pull-right">{{i.state}}</span>
+</div>
+<div class="panel-body">
+<p>Type: {{i.category}} &nbsp;|&nbsp; Priority: {{i.priority}}
+&nbsp;|&nbsp; Reported: {{i.created}}</p>
+<p ng-if="i.department">Handled by: {{i.department}}</p>
+<p ng-if="i.due">Expected by: {{i.due}}</p>
+<p ng-if="i.resolution_notes"><strong>Work done:</strong> {{i.resolution_notes}}</p>
+<div ng-if="i.can_rate">
+<label>How satisfied are you? (1 = poor, 5 = excellent)</label>
+<select class="form-control" ng-model="i.new_rating"
+ng-options="n for n in [1,2,3,4,5]"></select>
+<textarea class="form-control" ng-model="i.new_comment"
+placeholder="Comment (optional)"></textarea>
+<button class="btn btn-primary" ng-click="c.rate(i)" ng-disabled="!i.new_rating">
+Submit feedback</button>
+</div>
+<p ng-if="i.rating">Your rating: {{i.rating}} / 5</p>
+</div>
+</div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_documentation element="ai_summary" label="AI summary" language="en" table="x_snc_citykonnect_civic_issue">
+        <sys_documentation action="INSERT_OR_UPDATE">
+            <element>ai_summary</element>
+            <help/>
+            <hint/>
+            <label>AI summary</label>
+            <language>en</language>
+            <name>x_snc_citykonnect_civic_issue</name>
+            <plural/>
+            <sys_class_name>sys_documentation</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-06 13:47:45</sys_created_on>
+            <sys_id>ee2fa83c7d0953107f44276603415791</sys_id>
+            <sys_mod_count>3</sys_mod_count>
+            <sys_name>AI summary</sys_name>
+            <sys_package display_value="CityKonnect" source="x_snc_citykonnect">2d1df3687d4d13107f442766034157af</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="CityKonnect">2d1df3687d4d13107f442766034157af</sys_scope>
+            <sys_update_name>sys_documentation_x_snc_citykonnect_civic_issue_ai_summary_en</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-06 13:47:57</sys_updated_on>
+            <url/>
+            <url_target/>
+        </sys_documentation>
+    </sys_documentation>
+</record_update>
