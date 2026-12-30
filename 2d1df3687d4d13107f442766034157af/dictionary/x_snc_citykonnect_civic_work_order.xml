@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="59519101418513107f44f8fa14324dbf" extends="task" label="Civic Work Order" max_length="40" name="x_snc_citykonnect_civic_work_order" type="collection">
+        <element label="Issue" mandatory="true" max_length="32" name="issue" reference="x_snc_citykonnect_civic_issue" type="reference"/>
+    </element>
+</database>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="0a4cd8fc7d8553107f442766034157d3" label="Category Routing" max_length="40" name="x_snc_citykonnect_category_routing" type="collection">
+        <element label="Department" mandatory="true" max_length="32" name="department" reference="sys_user_group" type="reference"/>
+        <element attributes="unique&#13;&#10;" label="Category" mandatory="true" max_length="40" name="category" type="string"/>
+        <element default="3" label="Default priority" max_length="40" name="default_priority" type="integer"/>
+        <element label="Keywords" max_length="1000" name="keywords" type="string"/>
+        <index name="index">
+            <element name="department"/>
+        </index>
+    </element>
+</database>

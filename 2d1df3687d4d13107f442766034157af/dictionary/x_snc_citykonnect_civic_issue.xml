@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="32146cf87dc553107f44276603415703" extends="task" label="Civic Issue" max_length="40" name="x_snc_citykonnect_civic_issue" type="collection">
+        <element label="AI priority" max_length="40" name="ai_priority" type="integer"/>
+        <element label="Duplicate count" max_length="40" name="duplicate_count" type="integer"/>
+        <element label="Feedback comment" max_length="1000" name="feedback_comment" type="string"/>
+        <element label="Routed at" max_length="40" name="routed_at" type="glide_date_time"/>
+        <element label="Routing minutes" max_length="38" name="routing_minutes" type="decimal"/>
+        <element label="Feedback rating" max_length="40" name="feedback_rating" type="integer"/>
+        <element label="Duplicate of" max_length="32" name="duplicate_of" reference="x_snc_citykonnect_civic_issue" type="reference"/>
+        <element choice="3" label="Ward" max_length="40" name="ward" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Ward 4" sequence="3" value="w4"/>
+                <element inactive_on_update="false" label="Ward 3" sequence="2" value="w3"/>
+                <element inactive_on_update="false" label="Ward 5" sequence="4" value="w5"/>
+                <element inactive_on_update="false" label="Ward 2" sequence="1" value="w2"/>
+                <element inactive_on_update="false" label="Ward 1" sequence="0" value="w1"/>
+            </choice>
+        </element>
+        <element label="Resolution notes" max_length="1000" name="resolution_notes" type="string"/>
+        <element label="Resolved at" max_length="40" name="resolved_at" type="glide_date_time"/>
+        <element label="Needs review" max_length="255" name="needs_review" type="boolean"/>
+        <element label="Is sample" max_length="255" name="is_sample" type="boolean"/>
+        <element label="AI category" max_length="40" name="ai_category" type="string"/>
+        <element label="Department" max_length="32" name="department" reference="sys_user_group" type="reference"/>
+        <element choice="3" label="Category" max_length="255" name="category" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Roads &amp; Potholes" sequence="0" value="roads"/>
+                <element inactive_on_update="false" label="Sanitation &amp; Waste" sequence="2" value="sanitation"/>
+                <element inactive_on_update="false" label="Water Supply" sequence="3" value="water"/>
+                <element inactive_on_update="false" label="Other" sequence="5" value="other"/>
+                <element inactive_on_update="false" label="Streetlight" sequence="1" value="streetlight"/>
+                <element inactive_on_update="false" label="Drainage" sequence="4" value="drainage"/>
+            </choice>
+        </element>
+        <element label="Location text" max_length="200" name="location_text" type="string"/>
+        <element label="Longitude" max_length="20" name="longitude" type="string"/>
+        <element label="AI confidence" max_length="40" name="ai_confidence" type="integer"/>
+        <element label="AI source" max_length="20" name="ai_source" type="string"/>
+        <element label="Reporter" max_length="32" name="reporter" reference="sys_user" type="reference"/>
+        <element label="Resolution hours" max_length="38" name="resolution_hours" type="decimal"/>
+        <element label="AI summary" max_length="1000" name="ai_summary" type="string"/>
+        <element label="Latitude" max_length="20" name="latitude" type="string"/>
+    </element>
+</database>
