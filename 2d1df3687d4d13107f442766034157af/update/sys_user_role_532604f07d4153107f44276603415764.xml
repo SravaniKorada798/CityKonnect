@@ -4,7 +4,7 @@
         <can_delegate>true</can_delegate>
         <description>Department officer / reviewer</description>
         <elevated_privilege>false</elevated_privilege>
-        <federated_id/>
+        <federated_id>lUUIG/nIKWFZI8tJxau++/GMOr+7+RoX/Cd4AtZVV/s=</federated_id>
         <grantable>true</grantable>
         <includes_roles/>
         <name>x_snc_citykonnect.ck_officer</name>

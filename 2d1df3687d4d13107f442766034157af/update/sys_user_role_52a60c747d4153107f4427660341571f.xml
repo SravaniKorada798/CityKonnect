@@ -4,7 +4,7 @@
         <can_delegate>true</can_delegate>
         <description>Field staff doing work orders</description>
         <elevated_privilege>false</elevated_privilege>
-        <federated_id/>
+        <federated_id>Lk9EEk5r+oiV3nRI7oDgTbCZCSLWsP2wmLWCEd1J02g=</federated_id>
         <grantable>true</grantable>
         <includes_roles/>
         <name>x_snc_citykonnect.ck_field_worker</name>

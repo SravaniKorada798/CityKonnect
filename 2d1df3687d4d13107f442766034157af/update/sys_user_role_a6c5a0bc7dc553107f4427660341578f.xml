@@ -4,7 +4,7 @@
         <can_delegate>true</can_delegate>
         <description/>
         <elevated_privilege>false</elevated_privilege>
-        <federated_id/>
+        <federated_id>4IxIp+0N4GGjfT/1QDsxxFfnwMklHkYGTNEReqMpK/A=</federated_id>
         <grantable>true</grantable>
         <includes_roles/>
         <name>x_snc_citykonnect.civic_issue_user</name>

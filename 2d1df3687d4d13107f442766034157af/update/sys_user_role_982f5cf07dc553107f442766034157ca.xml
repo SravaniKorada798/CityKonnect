@@ -4,7 +4,7 @@
         <can_delegate>true</can_delegate>
         <description/>
         <elevated_privilege>false</elevated_privilege>
-        <federated_id/>
+        <federated_id>f4za4kl2nvXWLX8umPy1XXYE11oCjjdjaslkQOaeyHg=</federated_id>
         <grantable>true</grantable>
         <includes_roles/>
         <name>x_snc_citykonnect.category_routing_user</name>

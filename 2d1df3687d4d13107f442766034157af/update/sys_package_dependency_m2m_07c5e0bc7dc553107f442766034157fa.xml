@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_package_dependency_m2m">
+    <sys_package_dependency_m2m action="INSERT_OR_UPDATE">
+        <dependency display_value="Task table schema" source="com.glide.task">68a46ebf292103107f44f3a98c1824cb</dependency>
+        <min_version>1.0.0</min_version>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 13:06:49</sys_created_on>
+        <sys_id>07c5e0bc7dc553107f442766034157fa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_package display_value="CityKonnect" source="x_snc_citykonnect">2d1df3687d4d13107f442766034157af</sys_package>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 13:06:49</sys_updated_on>
+    </sys_package_dependency_m2m>
+</record_update>
